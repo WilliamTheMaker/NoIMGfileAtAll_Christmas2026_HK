@@ -365,7 +365,7 @@ function chan(str,y0,y1,dur){let bits=[];for(const c of str){const v=c.charCodeA
 wave.innerHTML=chan('Merry Xmas from Hong Kong! ',6,18,22)+chan('root@router:~# cat /proc/cpuinfo ',26,38,28).replace(/#6ef0c2/g,'#ffd66b');
 
 /* terminal */
-const L=['U-Boot 2026.10 (Dec 23 2026 - 19:42:07 +0800)','DRAM:  128 MiB   SPI-NOR: 16 MiB','Hit any key to stop autoboot:  0','=> setenv bootargs console=ttyS0 init=/bin/sh','=> boot','[    1.204718] Starting kernel ...','/ # whoami','root','/ # echo "聖誕快樂 from Sham Shui Po" > /dev/console','聖誕快樂 from Sham Shui Po','/ # # root shell. Time for a thumbnail.'];
+const L=['U-Boot 2026.10 (Dec 23 2026 - 19:42:07 +0800)','DRAM:  128 MiB   SPI-NOR: 16 MiB','Hit any key to stop autoboot:  0','=> setenv bootargs console=ttyS0 init=/bin/sh','=> boot','[    1.204718] Starting kernel ...','/ # whoami','root','/ # echo "聖誕快樂 from WilliamTheMaker" > /dev/console','聖誕快樂 from WilliamTheMaker','/ # # root shell. Time for a thumbnail.'];
 const term=$('#term'),cmd=s=>s.startsWith('=>')||s.startsWith('/ #'),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let done=paused?L.slice(-7):[],li=0,ci=0,cur='';
 const draw=()=>{term.innerHTML=[...done,cur].slice(-8).map(r=>`<span${cmd(r)?' class="cmd"':''}>${esc(r)}</span>`).join('\n')+'<span class="cur"></span>'};
