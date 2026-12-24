@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Crunch · Hong Kong Maker Lab</title>
+<meta name="description" content="Animated, image-free bento board for a Hong Kong maker YouTuber's Christmas crunch.">
+<style>
+:root{--ink:#1b1b1f;--paper:#f7f4ee;--muted:#6b6b73;--red:#e5484d;--green:#2f9e6e;--gold:#f5b82e}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0e10;color:var(--ink);font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.top{max-width:1240px;margin:0 auto;padding:20px 18px 14px;display:flex;gap:16px;justify-content:space-between;align-items:flex-end;color:#f4f1ea}
+.top h1{margin:0;font-size:clamp(20px,3vw,30px);letter-spacing:-.01em}
+.top p{margin:6px 0 0;color:#b9b6ae;font-size:14px}
+.mbtn{font:700 13px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:999px;border:0;background:#f4f1ea;color:var(--ink);cursor:pointer;white-space:nowrap}
+.mbtn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.board{position:relative;max-width:1240px;margin:0 auto 28px;background:var(--paper);border-radius:30px;padding:46px 16px 16px}
+.lights{position:absolute;inset:0 0 auto 0;height:44px;width:100%;pointer-events:none}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wide{grid-column:1/-1}
+#parts{grid-row:span 2}
+@media(max-width:640px){.grid{grid-template-columns:1fr}#parts{grid-row:auto}}
+@media(min-width:1100px){
+.grid{grid-template-columns:1.1fr .85fr 1.3fr 1fr;grid-template-areas:"flap flap printer weather" "parts rec printer cd" "parts chip printer harbour" "bugs bugs cnc harbour" "yt uart uart uart"}
+#flap{grid-area:flap}#printer{grid-area:printer}#weather{grid-area:weather}#parts{grid-area:parts}#rec{grid-area:rec}#chip{grid-area:chip}#cd{grid-area:cd}#harbour{grid-area:harbour}#cnc{grid-area:cnc}#bugs{grid-area:bugs}#yt{grid-area:yt}#uart{grid-area:uart}
+}
+.card{position:relative;min-width:0;background:#fff radial-gradient(120% 90% at 0 0,#fff,#faf8f4 70%);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 20px -12px rgba(60,40,10,.35)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t{font-weight:800;font-size:15px;display:block}.s{font-size:12px;color:var(--muted);display:block}
+.pill{font-size:12px;font-weight:800;background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 1px 3px rgba(0,0,0,.12);white-space:nowrap}
+.dark{background:#1c1c1f}.light{color:#f4f1ea}.dark .s,.night .s,.green .s{color:#c9c6bd}
+.sky{background:#d3e9f8}.sun{background:#ffd66b}.wood{background:#f1dfc4}.butter{background:#fff0bf}.green{background:var(--green);color:#fff}.night{background:#14213d;padding:0;overflow:clip;min-height:240px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.stk{filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 3px 3px rgba(0,0,0,.22))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* flap */
+.frow{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.tile{position:relative;aspect-ratio:3/4;display:grid;place-items:center;border-radius:6px;background:linear-gradient(#2e2e33 50%,#252529 50%);color:#f4f1ea;font:800 clamp(14px,2.2vw,28px)/1 ui-monospace,Menlo,monospace}
+.tile::after{content:"";position:absolute;inset:50% 0 auto;height:1px;background:#000a}
+.fsub{display:flex;gap:12px;flex-wrap:wrap}.fsub div{display:flex;gap:3px}
+.mini{width:20px;aspect-ratio:auto;height:26px;font-size:13px}.gold{color:var(--gold)}
+.flip{animation:flip .12s ease-in-out}@keyframes flip{50%{transform:scaleY(.15)}}
+.big{font-size:44px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+svg{display:block}.fill{width:100%;height:auto}
+/* parts */
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list label{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#fff;border-radius:12px;font-size:13px;font-weight:650;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.list label span{flex:1}.list svg{width:26px;height:26px;flex:none}
+.list input{appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid #c9c4b8;margin:0;display:grid;place-items:center;cursor:pointer}
+.list input:checked{background:var(--red);border-color:var(--red)}
+.list input:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.list input:checked+span,.list label:has(input:checked) span{text-decoration:line-through;color:var(--muted)}
+/* switch & bars */
+.sw{appearance:none;width:46px;height:26px;border-radius:99px;background:#d6d2c8;margin:0;cursor:pointer;position:relative;transition:background .2s}
+.sw::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:translate .2s}
+.sw:checked{background:var(--red)}.sw:checked::before{translate:20px}
+.tc{font:800 26px/1 ui-monospace,Menlo,monospace;display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;background:#bbb}.on .dot{background:var(--red);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.35);opacity:.6}}
+.bar{height:10px;border-radius:99px;background:#ece7dd;overflow:clip}.bar span{display:block;height:100%;width:0;background:var(--green);border-radius:inherit}
+.bar.red span{background:var(--red)}
+/* bugs */
+.stepper{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:3px}
+.stepper button{width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:#fff;font:800 16px/1 system-ui;cursor:pointer}
+.stepper output{min-width:20px;text-align:center;font-weight:900}
+.bugs{display:flex;flex-wrap:wrap;gap:4px;min-height:48px}.bugs svg{width:44px;height:44px}
+.drop{animation:drop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes drop{from{transform:translateY(-30px) scale(.4)}}
+/* term */
+.term{background:#0f1311;color:#b8f5cf}
+.term .hd .mono{font-size:12px;color:#8fb59d}
+.out{margin:0;font-size:12.5px;line-height:1.55;white-space:pre-wrap;min-height:140px}
+.out .cmd{color:#ffd66b}
+.cur{display:inline-block;width:8px;height:14px;background:#b8f5cf;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wave g{animation:scroll var(--d,14s) linear infinite}@keyframes scroll{to{transform:translateX(calc(-1*var(--w)))}}
+/* svg anims */
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.fast{animation-duration:.6s}
+.wavearm{transform-box:fill-box;transform-origin:0 100%;animation:wv 1.6s ease-in-out infinite}@keyframes wv{50%{transform:rotate(-28deg)}}
+.prop{transform-box:fill-box;transform-origin:center;animation:prop .14s linear infinite}@keyframes prop{50%{transform:scaleX(.25)}}
+.swing{transform-box:fill-box;transform-origin:50% 0;animation:sw 1.8s ease-in-out infinite}@keyframes sw{50%{transform:rotate(9deg)}0%,100%{transform:rotate(-9deg)}}
+.tw{animation:tw 3.2s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+.beam{transform-box:view-box;animation:beam 7s ease-in-out infinite alternate}@keyframes beam{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+.ferry{animation:ferry 24s linear infinite}@keyframes ferry{from{transform:translate(-40px,151px)}to{transform:translate(340px,151px)}}
+.bob{animation:bobk 2.4s ease-in-out infinite}@keyframes bobk{50%{transform:translateY(-4px)}}
+.march{animation:march 1.2s linear infinite}@keyframes march{to{stroke-dashoffset:-26}}
+.hop{animation:bobk 1.8s ease-in-out infinite}
+.blinkk{animation:tw 1.2s steps(1) infinite}
+body.paused *{animation-play-state:paused!important}
+.flight{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chan{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:#ff0033;color:#fff;font-weight:800;font-size:14px;text-decoration:none;transition:transform .15s,background .15s}
+.chan:hover{background:#e0002d;transform:translateY(-1px)}
+.chan:focus-visible,.sub:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chan svg,.sub svg{flex:none}
+.chan small{display:block;font-weight:600;font-size:12px;opacity:.85}
+.sub{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:14px;background:#ff0033;color:#fff;font-weight:800;text-decoration:none;font-size:14px;transition:background .15s}
+.sub:hover{background:#e0002d}
+.sub span{font-weight:600;opacity:.9;font-size:13px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="sf" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="o"/><feGaussianBlur in="d" stdDeviation="2" result="b"/><feOffset in="b" dy="2" result="sh"/><feFlood flood-color="#000" flood-opacity=".22"/><feComposite in2="sh" operator="in" result="s2"/><feMerge><feMergeNode in="s2"/><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="layers" width="8" height="3" patternUnits="userSpaceOnUse"><rect width="8" height="1" fill="rgba(0,0,0,.13)"/></pattern>
+<symbol id="i-board" viewBox="0 0 32 32"><path d="M8 8V5M12 8V5M16 8V5M20 8V5M24 8V5M8 24v3M12 24v3M16 24v3M20 24v3M24 24v3" stroke="#1b1b1f" stroke-width="2" stroke-linecap="round"/><rect x="5" y="8" width="22" height="16" rx="2.5" fill="#2f9e6e" stroke="#1b1b1f" stroke-width="2"/><rect x="12" y="12" width="8" height="8" rx="1" fill="#c9ccd1" stroke="#1b1b1f" stroke-width="1.5"/></symbol>
+<symbol id="i-step" viewBox="0 0 32 32"><rect x="5" y="8" width="19" height="19" rx="3" fill="#9aa3ad" stroke="#1b1b1f" stroke-width="2"/><rect x="6" y="14" width="17" height="7" fill="#2b2d33"/><circle cx="14.5" cy="17.5" r="3" fill="#dfe3e8" stroke="#1b1b1f" stroke-width="1.5"/><path d="M24 17.5h5" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-logic" viewBox="0 0 32 32"><path d="M20 10c5 0 4 8 9 8M20 14c4 0 3 9 7 11M20 17c3 0 2 8 4 10" fill="none" stroke-width="2.2" stroke="#e5484d"/><rect x="3" y="6" width="17" height="14" rx="3" fill="#f5b82e" stroke="#1b1b1f" stroke-width="2"/><path d="M6 15h2v-4h3v4h2v-4h3" stroke="#1b1b1f" stroke-width="1.5" fill="none"/></symbol>
+<symbol id="i-nozzle" viewBox="0 0 32 32"><path d="M9 5h14l3 5-3 5H9l-3-5z" fill="#e0b54a" stroke="#1b1b1f" stroke-width="2"/><path d="M11 15h10l-3 8h-4z" fill="#d6a53a" stroke="#1b1b1f" stroke-width="2"/><rect x="15" y="23" width="2" height="4" fill="#1b1b1f"/></symbol>
+<symbol id="i-spool" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#e5484d" stroke="#1b1b1f" stroke-width="2"/><circle cx="16" cy="16" r="5.5" fill="#fff" stroke="#1b1b1f" stroke-width="2"/><circle cx="16" cy="16" r="1.8" fill="#1b1b1f"/></symbol>
+<symbol id="i-bug" viewBox="0 0 40 40"><path d="M9 18l-5-3M9 24H3M10 30l-5 4M31 18l5-3M31 24h6M30 30l5 4M17 6l-3-4M23 6l3-4" stroke="#1b1b1f" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="20" cy="25" rx="12" ry="11" fill="#e5484d" stroke="#1b1b1f" stroke-width="2.4"/><path d="M20 15v21" stroke="#1b1b1f" stroke-width="2"/><g fill="#1b1b1f"><circle cx="14" cy="23" r="2.2"/><circle cx="26" cy="23" r="2.2"/><circle cx="15" cy="30" r="2"/><circle cx="25" cy="30" r="2"/></g><circle cx="20" cy="12" r="7" fill="#1b1b1f"/><path d="M15.5 9.5l3 3M18.5 9.5l-3 3M21.5 9.5l3 3M24.5 9.5l-3 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="hat" viewBox="-20 -40 42 30" overflow="visible"><path d="M-17 -12C-10-34 10-38 20-26L14-12Z" fill="#e5484d" stroke="#1b1b1f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="21" cy="-26" r="4.5" fill="#fff" stroke="#1b1b1f" stroke-width="2"/><rect x="-19" y="-16" width="36" height="8" rx="4" fill="#fff" stroke="#1b1b1f" stroke-width="2"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <div><h1>Holiday crunch, Hong Kong maker lab</h1>
+  <p>Not one image file in here. The robot, the drone and every sticker are pure SVG, CSS and JS.</p></div>
+  <div class="acts">
+    <a class="chan" href="https://youtube.com/@tinkermanhk" target="_blank" rel="noopener noreferrer">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#fff"/><path d="M12 9.5v11l9-5.5z" fill="#ff0033"/></svg>
+      <span>@TinkermanHK<small>youtube.com/@tinkermanhk</small></span>
+    </a>
+    <button class="mbtn" id="mbtn" type="button">Pause motion</button>
+  </div>
+</header>
+
+<main class="board" id="board">
+<svg class="lights" id="lights" aria-hidden="true"></svg>
+<div class="grid">
+
+<section class="card dark wide" id="flap" aria-label="Departure board">
+  <div class="frow" id="fMain" aria-hidden="true"></div>
+  <div class="fsub" aria-hidden="true"><div id="fTime"></div><div id="fEp"></div><div id="fSt"></div></div>
+  <p class="sr" id="fSr" aria-live="off">Hong Kong, episode 47, uploads 20:00</p>
+</section>
+
+<section class="card sky wide" id="printer">
+  <div class="hd"><div><span class="t">Printing</span><span class="s mono">xmas_tree_v3.gcode</span></div>
+  <div style="text-align:right"><b class="big" id="pPct">64%</b><span class="s" id="pLayer">Layer 141 / 220</span></div></div>
+  <svg class="fill" viewBox="0 0 320 250" role="img" aria-label="3D printer printing a Christmas tree while a robot in a Santa hat waves">
+    <ellipse cx="160" cy="246" rx="140" ry="5" fill="rgba(20,40,70,.18)"/>
+    <g filter="url(#sf)">
+      <rect x="36" y="20" width="12" height="214" rx="4" fill="#2b2d33"/><rect x="272" y="20" width="12" height="214" rx="4" fill="#2b2d33"/>
+      <rect x="30" y="16" width="260" height="14" rx="6" fill="#33363d" stroke="#1b1b1f" stroke-width="2"/>
+      <rect x="22" y="228" width="276" height="16" rx="7" fill="#33363d" stroke="#1b1b1f" stroke-width="2"/>
+      <rect x="40" y="231" width="34" height="10" rx="2" fill="#6ec1ff"/><circle cx="86" cy="236" r="3.5" fill="#f5b82e"/>
+      <path d="M284 78h12" stroke="#1b1b1f" stroke-width="3"/>
+      <g class="spin" style="animation-duration:9s"><circle cx="300" cy="78" r="15" fill="#e5484d" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="300" cy="78" r="6" fill="#fff" stroke="#1b1b1f" stroke-width="2"/><path d="M300 63v9M300 84v9" stroke="#1b1b1f" stroke-width="2"/></g>
+    </g>
+    <rect x="66" y="213" width="188" height="9" rx="3" fill="#e5484d" stroke="#1b1b1f" stroke-width="2.5"/>
+    <g fill="none" stroke="#7aa6c9" stroke-width="1.5" stroke-dasharray="3 4"><path d="M160 150 205 196H115ZM160 122 195 165H125ZM160 98 185 135H135Z"/></g>
+    <clipPath id="pc"><rect id="pRect" x="60" y="213" width="200" height="0"/></clipPath>
+    <g clip-path="url(#pc)" stroke="#1b1b1f" stroke-width="2.5" stroke-linejoin="round">
+      <rect x="150" y="194" width="20" height="19" fill="#8a5a3b"/>
+      <path d="M160 150 205 196H115ZM160 122 195 165H125ZM160 98 185 135H135Z" fill="#2f9e6e"/>
+      <path d="M160 150 205 196H115ZM160 122 195 165H125ZM160 98 185 135H135Z" fill="url(#layers)" stroke="none"/>
+      <g stroke-width="1.8"><circle cx="140" cy="186" r="4.5" fill="#e5484d"/><circle cx="178" cy="180" r="4.5" fill="#f5b82e"/><circle cx="150" cy="156" r="4" fill="#f5b82e"/><circle cx="172" cy="150" r="4" fill="#e5484d"/><circle cx="158" cy="126" r="3.5" fill="#e5484d"/></g>
+      <path d="M160 80l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#f5b82e"/>
+    </g>
+    <g id="gantry"><rect x="34" y="-5" width="252" height="8" rx="4" fill="#4a4e57" stroke="#1b1b1f" stroke-width="2"/>
+      <g id="carriage"><rect x="-18" y="-17" width="36" height="24" rx="6" fill="#f5b82e" stroke="#1b1b1f" stroke-width="2.5"/>
+        <circle cx="0" cy="-5" r="7" fill="#2b2d33"/><path class="spin fast" d="M0-11v12M-6-5h12" stroke="#9aa3ad" stroke-width="2"/>
+        <rect x="-7" y="7" width="14" height="7" fill="#c9ccd1" stroke="#1b1b1f" stroke-width="2"/><path d="M-5 14h10l-3 5h-4z" fill="#e0b54a" stroke="#1b1b1f" stroke-width="1.5"/>
+        <circle cx="0" cy="20" r="3" fill="#ff7a45" class="tw" style="animation-duration:.9s"/></g></g>
+    <g transform="translate(236 16)" filter="url(#sf)">
+      <path d="M-7 0v9M7 0v9" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-13" y="-22" width="26" height="22" rx="7" fill="#dfe7ef" stroke="#1b1b1f" stroke-width="2.5"/>
+      <circle cx="0" cy="-11" r="3.5" fill="#2f9e6e" class="blinkk"/>
+      <path d="M-13-14q-7 4-5 12" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/>
+      <g class="wavearm"><path d="M13-14l10-12" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="-27" r="3.5" fill="#dfe7ef" stroke="#1b1b1f" stroke-width="2"/></g>
+      <rect x="-16" y="-46" width="32" height="25" rx="9" fill="#fff" stroke="#1b1b1f" stroke-width="2.5"/>
+      <rect x="-11" y="-41" width="22" height="13" rx="6" fill="#1b1b1f"/><path d="M-7-33q3-4 6 0M1-33q3-4 6 0" fill="none" stroke="#6ef0c2" stroke-width="2" stroke-linecap="round"/>
+      <use href="#hat" x="-20" y="-73" width="42" height="30" transform="translate(0 0)"/>
+    </g>
+  </svg>
+  <div class="chips"><span class="pill">Nozzle 215°C</span><span class="pill">Bed 60°C</span><span class="pill" id="pEta">ETA 38m</span><span class="pill">Silk PLA</span></div>
+</section>
+
+<section class="card sun" id="weather">
+  <div class="hd" style="align-items:flex-start"><div><b class="big">16°</b><span class="t">Hong Kong</span><span class="s" style="color:#5b4a1a">Cool &amp; dry · 0% snow · <span id="clock">--:--</span> HKT</span></div>
+  <svg class="stk" width="96" height="90" viewBox="0 0 96 90" aria-hidden="true">
+    <g class="spin" fill="#f08a24" stroke="#1b1b1f" stroke-width="1.5"><rect x="44" y="8" width="4" height="11" rx="2"/><rect x="44" y="8" width="4" height="11" rx="2" transform="rotate(45 46 44)"/><rect x="44" y="8" width="4" height="11" rx="2" transform="rotate(90 46 44)"/><rect x="44" y="8" width="4" height="11" rx="2" transform="rotate(135 46 44)"/><rect x="44" y="8" width="4" height="11" rx="2" transform="rotate(180 46 44)"/><rect x="44" y="8" width="4" height="11" rx="2" transform="rotate(225 46 44)"/><rect x="44" y="8" width="4" height="11" rx="2" transform="rotate(270 46 44)"/><rect x="44" y="8" width="4" height="11" rx="2" transform="rotate(315 46 44)"/></g>
+    <circle cx="46" cy="44" r="18" fill="#ffb627" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="40" cy="44" r="2" fill="#1b1b1f"/><circle cx="52" cy="44" r="2" fill="#1b1b1f"/><path d="M40 50q6 5 12 0" fill="none" stroke="#1b1b1f" stroke-width="2" stroke-linecap="round"/>
+    <use href="#hat" x="27" y="2" width="42" height="30"/>
+    <path d="M54 80h30a10 10 0 0 0-2-19.8 13 13 0 0 0-24-3 9 9 0 0 0-4 22.8z" fill="#fff" stroke="#1b1b1f" stroke-width="2.5"/>
+  </svg></div>
+</section>
+
+<section class="card" id="parts">
+  <div class="hd"><div><span class="t">Apliu Street run</span><span class="s"><span lang="zh-HK">鴨寮街</span> · Sham Shui Po</span></div><span class="pill" id="pc2">2 of 6</span></div>
+  <ul class="list" id="plist">
+    <li><label><svg class="stk"><use href="#i-board"/></svg><span>ESP32-S3 boards ×3</span><input type="checkbox" checked></label></li>
+    <li><label><svg class="stk"><use href="#i-step"/></svg><span>NEMA 17 stepper</span><input type="checkbox"></label></li>
+    <li><label><svg class="stk"><use href="#i-logic"/></svg><span>Logic analyser</span><input type="checkbox" checked></label></li>
+    <li><label><svg class="stk"><use href="#i-nozzle"/></svg><span>0.4 mm nozzles</span><input type="checkbox"></label></li>
+    <li><label><svg class="stk"><use href="#i-spool"/></svg><span>Silk PLA, Xmas red</span><input type="checkbox"></label></li>
+    <li><label><svg class="stk"><use href="#i-logic"/></svg><span>Dupont jumpers</span><input type="checkbox"></label></li>
+  </ul>
+</section>
+
+<section class="card on" id="rec">
+  <div class="hd"><label class="t" for="recT">Recording</label><input class="sw" id="recT" type="checkbox" role="switch" checked></div>
+  <div class="tc"><span class="dot" aria-hidden="true"></span><span id="tc">00:42:17</span></div>
+  <span class="s">Take 7 · B-roll of the hotend</span>
+</section>
+
+<section class="card" id="chip">
+  <div class="hd"><span class="t">Flashing firmware</span><span class="pill" id="fPct">0%</span></div>
+  <svg class="fill" viewBox="0 0 160 64" aria-hidden="true">
+    <path d="M0 32h34" stroke="#1b1b1f" stroke-width="3"/><rect x="28" y="26" width="16" height="12" rx="2" fill="#9aa3ad" stroke="#1b1b1f" stroke-width="2"/>
+    <path d="M56 10V4M66 10V4M76 10V4M86 10V4M96 10V4M106 10V4M56 54v6M66 54v6M76 54v6M86 54v6M96 54v6M106 54v6" stroke="#1b1b1f" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="48" y="10" width="66" height="44" rx="6" fill="#2b2d33" stroke="#1b1b1f" stroke-width="2.5"/>
+    <text x="81" y="37" text-anchor="middle" fill="#c9ccd1" font-size="12" font-weight="800" font-family="ui-monospace,Menlo,monospace">ESP32-S3</text>
+    <circle cx="134" cy="32" r="6" fill="#3b82f6" stroke="#1b1b1f" stroke-width="2" class="blinkk"/>
+  </svg>
+  <div class="bar"><span id="fBar"></span></div>
+  <span class="s mono" id="fTxt">esptool · 0x10000 · 1.2 MB</span>
+</section>
+
+<section class="card green" id="cd">
+  <div class="hd"><div><span class="t">Christmas in</span><b class="mono" id="cdv" style="font-size:24px;display:block;margin:4px 0">--</b><span class="s">Hong Kong time</span></div>
+  <svg class="stk hop" width="60" height="60" viewBox="0 0 60 60" aria-hidden="true"><rect x="10" y="26" width="40" height="28" rx="4" fill="#e5484d" stroke="#1b1b1f" stroke-width="2.5"/><rect x="7" y="18" width="46" height="10" rx="3" fill="#ff6b6f" stroke="#1b1b1f" stroke-width="2.5"/><rect x="26" y="18" width="8" height="36" fill="#f5b82e" stroke="#1b1b1f" stroke-width="2"/><path d="M30 18C20 6 12 14 22 18ZM30 18C40 6 48 14 38 18Z" fill="#f5b82e" stroke="#1b1b1f" stroke-width="2"/></svg></div>
+</section>
+
+<section class="card night wide" id="harbour">
+  <div style="position:absolute;top:14px;left:16px;z-index:1"><span class="t light">Victoria Harbour</span><span class="s">Symphony of Lights · 20:00</span></div>
+  <svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%;min-height:240px" role="img" aria-label="Night skyline of Victoria Harbour with laser beams and the Star Ferry crossing">
+    <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a33"/><stop offset="1" stop-color="#2b3a67"/></linearGradient></defs>
+    <rect width="300" height="190" fill="url(#skyg)"/><g id="stars"></g>
+    <path d="M262 22a10 10 0 1 0 10 14 8 8 0 1 1-10-14z" fill="#f4e6b0"/>
+    <g opacity=".55" stroke-width="2.5" stroke-linecap="round">
+      <line class="beam" x1="64" y1="38" x2="64" y2="-130" stroke="#ffd66b" style="transform-origin:64px 38px"/>
+      <line class="beam" x1="146" y1="16" x2="146" y2="-150" stroke="#6ef0c2" style="transform-origin:146px 16px;animation-duration:9s;animation-direction:alternate-reverse"/>
+      <line class="beam" x1="215" y1="34" x2="215" y2="-130" stroke="#ff7a8a" style="transform-origin:215px 34px;animation-duration:6s"/></g>
+    <path d="M0 112C40 90 70 96 100 84S160 92 200 80 270 88 300 82V150H0Z" fill="#1d2b52"/>
+    <g fill="#23335f"><rect x="8" y="104" width="22" height="46"/><rect x="32" y="96" width="18" height="54"/><rect x="88" y="100" width="20" height="50"/><rect x="112" y="92" width="16" height="58"/><rect x="182" y="104" width="20" height="46"/><rect x="232" y="96" width="22" height="54"/><rect x="256" y="108" width="20" height="42"/><rect x="278" y="100" width="18" height="50"/></g>
+    <path d="M52 150V52l4-6h16l4 6v98ZM56 46l3-8h10l3 8" fill="#2c3d70"/>
+    <path d="M132 150V62l14-28 10 16v100Z" fill="#2c3d70"/><path d="M132 70l24 24m0-24-24 24m0 0 24 24m0-24-24 24m0 0 24 24m0-24-24 24M146 34V16M141 44V26" stroke="#6f86c6" stroke-width="1"/>
+    <path d="M204 150V66h22v84ZM204 66l11-14 11 14ZM215 52V34" fill="#2c3d70" stroke="#2c3d70"/><circle cx="215" cy="33" r="2" fill="#ff5d6c" class="blinkk"/>
+    <g id="wins"></g>
+    <rect x="114" y="100" width="12" height="30" rx="2" fill="#140b0b" stroke="#ff5d6c"/><g class="tw" style="animation-duration:5s" fill="#ff8a95" font-size="10" text-anchor="middle"><text x="120" y="113">聖</text><text x="120" y="126">誕</text></g>
+    <path d="M176 124l-9 26h18z" fill="#2f9e6e"/><g fill="#ffd66b"><circle cx="173" cy="140" r="1.3" class="tw"/><circle cx="179" cy="134" r="1.3" class="tw" style="animation-delay:1s"/><circle cx="176" cy="146" r="1.3" class="tw" style="animation-delay:2s"/></g>
+    <rect y="150" width="300" height="40" fill="#0b1430"/>
+    <g stroke="#ffd66b" stroke-width="1.2" opacity=".35"><path class="tw" d="M60 158h10M140 162h14M210 157h8M30 168h12M240 170h16"/></g>
+    <g class="ferry"><g class="bob"><path d="M-24-2h48l-6 9h-36z" fill="#2f9e6e" stroke="#0b1430"/><rect x="-18" y="-11" width="36" height="9" rx="2" fill="#f4f1ea"/><path d="M-14-7h4m3 0h4m3 0h4m3 0h4" stroke="#2b3a67" stroke-width="2"/><rect x="-10" y="-16" width="20" height="5" rx="1.5" fill="#2f9e6e"/></g></g>
+  </svg>
+</section>
+
+<section class="card wood wide" id="cnc">
+  <div class="hd"><div><span class="t">CNC · Walnut ornament</span><span class="s mono" id="dro">X 000.00 Y 000.00 Z -1.50</span></div><span class="pill">18k RPM</span></div>
+  <svg class="fill" viewBox="0 -20 260 190" role="img" aria-label="CNC spindle engraving a star ornament into walnut">
+    <rect x="22" y="30" width="216" height="120" rx="8" fill="#b67a4b" stroke="#1b1b1f" stroke-width="2.5"/>
+    <g stroke="#9c6238" stroke-width="2" fill="none" opacity=".7"><path d="M30 50C80 40 120 60 230 46M28 80c62-10 122 16 204-2M30 118c40-10 130 14 202-6M30 140c70-8 140 6 202-4"/></g>
+    <g fill="#c9ccd1" stroke="#1b1b1f" stroke-width="2"><rect x="14" y="38" width="16" height="10" rx="3"/><rect x="230" y="38" width="16" height="10" rx="3"/><rect x="14" y="132" width="16" height="10" rx="3"/><rect x="230" y="132" width="16" height="10" rx="3"/></g>
+    <path id="ghost" fill="none" stroke="rgba(60,30,10,.4)" stroke-width="1.5" stroke-dasharray="2 4"/>
+    <path id="cut" fill="none" stroke="#4a2a14" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="spindle"><ellipse cx="5" cy="4" rx="10" ry="4" fill="rgba(0,0,0,.25)"/>
+      <g fill="#e8c9a3"><circle cx="-6" cy="-2" r="1.6" class="tw" style="animation-duration:.5s"/><circle cx="7" cy="-4" r="1.3" class="tw" style="animation-duration:.4s"/></g>
+      <g filter="url(#sf)"><rect x="-2.5" y="-20" width="5" height="20" rx="1.5" fill="#c9ccd1" stroke="#1b1b1f" stroke-width="1.5"/><rect x="-8" y="-28" width="16" height="9" rx="2" fill="#9aa3ad" stroke="#1b1b1f" stroke-width="2"/><rect x="-15" y="-66" width="30" height="40" rx="7" fill="#eef1f4" stroke="#1b1b1f" stroke-width="2.5"/><rect x="-14" y="-52" width="28" height="6" fill="#e5484d"/></g></g>
+  </svg>
+</section>
+
+<section class="card butter wide" id="bugs">
+  <div class="hd"><span class="t">Bugs squashed</span><div class="stepper"><button id="bm" aria-label="Unsquash a bug">−</button><output id="bc" aria-live="polite">6</output><button id="bp" aria-label="Squash another bug">+</button></div></div>
+  <div class="bugs" id="brow"></div>
+</section>
+
+<section class="card wide" id="yt">
+  <div class="hd"><span class="t">Rendering EP47 <span class="s">· @TinkermanHK</span></span><span class="pill">4K60 · HEVC</span></div>
+  <a href="https://youtube.com/@tinkermanhk" target="_blank" rel="noopener noreferrer" aria-label="Watch @TinkermanHK on YouTube" style="display:block;border-radius:14px"><svg class="fill" viewBox="0 0 320 180" role="img" aria-label="Video thumbnail: I hacked my 3D printer, with a shocked robot">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#c81d3a"/></linearGradient></defs>
+    <rect width="320" height="180" rx="14" fill="url(#tg)"/>
+    <g font-weight="900" font-size="30" fill="#fff" stroke="#1b1b1f" stroke-width="5" paint-order="stroke" font-family="system-ui,sans-serif"><text x="16" y="56">I HACKED</text><text x="16" y="92">MY 3D</text><text x="16" y="128" fill="#ffd66b">PRINTER?!</text></g>
+    <g transform="translate(250 104) scale(1.7)" filter="url(#sf)"><rect x="-16" y="-14" width="32" height="26" rx="9" fill="#fff" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="-6" cy="-3" r="5" fill="#fff" stroke="#1b1b1f" stroke-width="1.8"/><circle cx="6" cy="-3" r="5" fill="#fff" stroke="#1b1b1f" stroke-width="1.8"/><circle cx="-6" cy="-3" r="1.6"/><circle cx="6" cy="-3" r="1.6"/><ellipse cx="0" cy="7" rx="3" ry="3.5"/><use href="#hat" x="-20" y="-42" width="42" height="30"/></g>
+    <rect x="262" y="150" width="46" height="20" rx="5" fill="rgba(0,0,0,.75)"/><text x="285" y="164" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="system-ui">12:47</text>
+    <rect x="12" y="148" width="104" height="22" rx="6" fill="rgba(0,0,0,.6)"/><text x="64" y="163" text-anchor="middle" fill="#fff" font-size="12" font-weight="800" font-family="system-ui">@TinkermanHK</text>
+  </svg></a>
+  <div class="bar red"><span id="rBar"></span></div>
+  <div class="hd"><span class="s" id="rTxt">72% · ETA 6 min</span><span class="s"><b id="subs" style="color:var(--ink)">48,213</b> subs</span></div>
+  <a class="sub" href="https://youtube.com/@tinkermanhk" target="_blank" rel="noopener noreferrer"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#fff"/><path d="M9 4.5v7l6-3.5z" fill="#ff0033"/></svg>Subscribe @TinkermanHK<span>youtube.com/@tinkermanhk</span></a>
+</section>
+
+<section class="card term wide" id="uart">
+  <div class="hd"><span class="mono">UART · /dev/ttyUSB0 · 115200 8N1</span><span class="pill" style="background:#1f2a24;color:#b8f5cf">Router teardown</span></div>
+  <svg class="wave" id="wave" width="100%" height="44" aria-hidden="true"></svg>
+  <pre class="mono out" id="term" aria-hidden="true"></pre>
+  <p class="sr">Serial console showing U-Boot and a root shell on a router being hacked.</p>
+</section>
+
+</div>
+<svg class="flight" id="flight" aria-hidden="true">
+  <path id="fpath" fill="none" stroke="#1b1b1f" stroke-opacity=".45" stroke-width="2" stroke-dasharray="7 6" class="march"/>
+  <g id="drone"><g filter="url(#sf)">
+    <path d="M-26-6h52" stroke="#1b1b1f" stroke-width="4" stroke-linecap="round"/>
+    <ellipse class="prop" cx="-26" cy="-11" rx="14" ry="3" fill="#cfd8e1" stroke="#1b1b1f" stroke-width="1.5"/><ellipse class="prop" cx="26" cy="-11" rx="14" ry="3" fill="#cfd8e1" stroke="#1b1b1f" stroke-width="1.5"/>
+    <g class="swing"><path d="M0 8v18" stroke="#1b1b1f" stroke-width="1.5"/><rect x="-8" y="26" width="16" height="13" rx="2" fill="#2f9e6e" stroke="#1b1b1f" stroke-width="2"/><path d="M0 26v13M-8 32h16" stroke="#f5b82e" stroke-width="2.5"/></g>
+    <rect x="-16" y="-12" width="32" height="18" rx="8" fill="#f4f1ea" stroke="#1b1b1f" stroke-width="2.5"/><circle cx="0" cy="0" r="4.5" fill="#2b2d33"/><circle cx="1" cy="-1" r="1.6" fill="#6ec1ff"/>
+    <use href="#hat" x="-14" y="-36" width="30" height="22"/>
+  </g></g>
+</svg>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mb=$('#mbtn');
+const setP=v=>{paused=v;document.body.classList.toggle('paused',v);mb.textContent=v?'Play motion':'Pause motion'};
+mb.onclick=()=>setP(!paused); setP(paused);
+const pad=n=>String(n).padStart(2,'0'), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* split-flap */
+const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const mk=(el,n,c)=>Array.from({length:n},()=>{const s=document.createElement('span');s.className=c;s.textContent=' ';el.append(s);return s});
+const tM=mk($('#fMain'),10,'tile'), tT=mk($('#fTime'),5,'tile mini'), tE=mk($('#fEp'),4,'tile mini'), tS=mk($('#fSt'),7,'tile mini gold');
+function flapTo(tiles,txt){txt=txt.padEnd(tiles.length);tiles.forEach((t,i)=>{const g=txt[i];if(paused||t.textContent===g){t.textContent=g;return}
+ let n=3+(Math.random()*4|0)+(i>>1);const tick=()=>{t.classList.remove('flip');void t.offsetWidth;t.classList.add('flip');
+ if(n--<=0){t.textContent=g;return}t.textContent=CH[Math.random()*36|0];setTimeout(tick,65)};setTimeout(tick,i*30)})}
+const W=[['HONG KONG','EDITING'],['MERRY XMAS','RENDER'],['PRINT  CUT','EXPORT'],['HACK  SHIP','UPLOAD']];
+const ctr=s=>' '.repeat((10-s.length)>>1)+s; let wi=0;
+const showW=()=>{const[m,s]=W[wi];flapTo(tM,ctr(m));flapTo(tS,s);$('#fSr').textContent=m+', episode 47, '+s.toLowerCase()};
+flapTo(tT,'20:00');flapTo(tE,'EP47');showW();
+setInterval(()=>{if(!paused){wi=(wi+1)%W.length;showW()}},6000);
+
+/* clocks */
+const cdv=$('#cdv'), clk=$('#clock');
+function tick(){const now=Date.now();const hk=new Date(now+8*36e5);clk.textContent=pad(hk.getUTCHours())+':'+pad(hk.getUTCMinutes());
+ const y=hk.getUTCFullYear();let diff=Date.UTC(y,11,24,16)-now;
+ if(diff<=0&&diff>-864e5){cdv.textContent='Merry Christmas!';return}if(diff<=0)diff=Date.UTC(y+1,11,24,16)-now;
+ cdv.textContent=`${diff/864e5|0}d ${pad((diff/36e5|0)%24)}:${pad((diff/6e4|0)%60)}:${pad((diff/1e3|0)%60)}`}
+tick();setInterval(tick,1000);
+
+/* parts */
+const upd=()=>{const b=[...document.querySelectorAll('#plist input')];$('#pc2').textContent=b.filter(x=>x.checked).length+' of '+b.length};
+$('#plist').addEventListener('change',upd);upd();
+
+/* recording */
+let secs=2537;const recT=$('#recT');
+recT.onchange=()=>$('#rec').classList.toggle('on',recT.checked);
+setInterval(()=>{if(recT.checked){secs++;$('#tc').textContent=`${pad(secs/3600|0)}:${pad((secs/60|0)%60)}:${pad(secs%60)}`}},1000);
+
+/* bugs */
+let bugs=0;const brow=$('#brow'),bc=$('#bc');
+const addBug=anim=>{if(bugs>=12)return;bugs++;const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 40 40');s.classList.add('stk');if(anim&&!paused)s.classList.add('drop');s.innerHTML='<use href="#i-bug"/>';brow.append(s);bc.textContent=bugs};
+for(let i=0;i<6;i++)addBug(false);
+$('#bp').onclick=()=>addBug(true);
+$('#bm').onclick=()=>{if(bugs>0){bugs--;brow.lastElementChild.remove();bc.textContent=bugs}};
+
+/* subs */
+let subs=48213;setInterval(()=>{if(!paused&&Math.random()<.6){subs+=1+(Math.random()*3|0);$('#subs').textContent=subs.toLocaleString('en-US')}},2400);
+
+/* harbour */
+let h='';[[8,104,22,46],[32,96,18,54],[88,100,20,50],[182,104,20,46],[232,96,22,54],[256,108,20,42],[278,100,18,50],[54,56,20,94],[206,70,18,80]].forEach(([x,y,w,ht])=>{
+ for(let yy=y+5;yy<y+ht-4;yy+=6)for(let xx=x+3;xx<x+w-3;xx+=5)if(Math.random()<.42)h+=`<rect x="${xx}" y="${yy}" width="2.4" height="3" fill="${Math.random()<.85?'#ffd66b':'#9fe3ff'}"${Math.random()<.35?` class="tw" style="animation-delay:${(Math.random()*4).toFixed(1)}s"`:''}/>`});
+$('#wins').innerHTML=h;h='';
+for(let i=0;i<28;i++)h+=`<circle cx="${Math.random()*300}" cy="${Math.random()*70}" r="${(.5+Math.random()*.8).toFixed(2)}" fill="#fff" opacity="${(.4+Math.random()*.6).toFixed(2)}"${Math.random()<.4?' class="tw"':''}/>`;
+$('#stars').innerHTML=h;
+
+/* uart waveform */
+const wave=$('#wave');
+function chan(str,y0,y1,dur){let bits=[];for(const c of str){const v=c.charCodeAt(0)&255;bits.push(1,1,0);for(let i=0;i<8;i++)bits.push(v>>i&1);bits.push(1)}
+ let x=0,y=y0,d=`M0 ${y0}`;for(const b of bits){const ny=b?y0:y1;if(ny!==y){d+=`V${ny}`;y=ny}x+=4;d+=`H${x}`}
+ return `<g style="--w:${x}px;--d:${dur}s"><path d="${d}" fill="none" stroke="#6ef0c2" stroke-width="1.6"/><path d="${d}" transform="translate(${x} 0)" fill="none" stroke="#6ef0c2" stroke-width="1.6"/></g>`}
+wave.innerHTML=chan('Merry Xmas from Hong Kong! ',6,18,22)+chan('root@router:~# cat /proc/cpuinfo ',26,38,28).replace(/#6ef0c2/g,'#ffd66b');
+
+/* terminal */
+const L=['U-Boot 2026.10 (Dec 23 2026 - 19:42:07 +0800)','DRAM:  128 MiB   SPI-NOR: 16 MiB','Hit any key to stop autoboot:  0','=> setenv bootargs console=ttyS0 init=/bin/sh','=> boot','[    1.204718] Starting kernel ...','/ # whoami','root','/ # echo "聖誕快樂 from Sham Shui Po" > /dev/console','聖誕快樂 from Sham Shui Po','/ # # root shell. Time for a thumbnail.'];
+const term=$('#term'),cmd=s=>s.startsWith('=>')||s.startsWith('/ #'),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let done=paused?L.slice(-7):[],li=0,ci=0,cur='';
+const draw=()=>{term.innerHTML=[...done,cur].slice(-8).map(r=>`<span${cmd(r)?' class="cmd"':''}>${esc(r)}</span>`).join('\n')+'<span class="cur"></span>'};
+function step(){if(paused)return setTimeout(step,300);const l=L[li];
+ if(cmd(l)&&ci<l.length){ci=ci?ci+1:(l[0]==='='?3:4);cur=l.slice(0,ci);draw();return setTimeout(step,30+Math.random()*50)}
+ done.push(l);cur='';ci=0;li++;draw();
+ if(li>=L.length){li=0;return setTimeout(()=>{done=[];step()},2600)}setTimeout(step,cmd(l)?420:160)}
+draw();step();
+
+/* animated loops */
+const pRect=$('#pRect'),gan=$('#gantry'),car=$('#carriage');
+let pp=.64,pt=0,ph=0;
+const hw=y=>Math.max(4,y>194?10:0,y>=150?(y-150)/46*45:0,y>=122&&y<=165?(y-122)/43*35:0,y>=98&&y<=135?(y-98)/37*25:0,y<98?6:0);
+function printer(dt){pt+=dt;if(pp>=1){ph+=dt;if(ph>3){pp=.03;ph=0}}else pp=Math.min(1,pp+dt/48);
+ const top=213-pp*133;pRect.setAttribute('y',top);pRect.setAttribute('height',213-top);
+ gan.setAttribute('transform',`translate(0 ${top-19})`);car.setAttribute('transform',`translate(${160+hw(top)*Math.sin(pt*5)} 0)`);
+ $('#pPct').textContent=pp>=1?'Done':Math.round(pp*100)+'%';$('#pLayer').textContent=`Layer ${Math.round(pp*220)} / 220`;
+ const m=Math.ceil((1-pp)*96);$('#pEta').textContent=pp>=1?'Remove print':`ETA ${m>59?(m/60|0)+'h ':''}${m%60}m`}
+
+const cut=$('#cut'),ghost=$('#ghost'),sp=$('#spindle');
+let d='';for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6,r=i%2?20:46;d+=(i?'L':'M')+(130+r*Math.cos(a)).toFixed(1)+' '+(92+r*Math.sin(a)).toFixed(1)}
+d+='ZM139 92a9 9 0 1 1-18 0a9 9 0 1 1 18 0';cut.setAttribute('d',d);ghost.setAttribute('d',d);
+const cl=cut.getTotalLength();cut.style.strokeDasharray=cl;let cq=.4,chold=0;
+function cnc(dt){if(cq>=1){chold+=dt;if(chold>2.5){cq=0;chold=0}}else cq=Math.min(1,cq+dt/32);
+ cut.style.strokeDashoffset=cl*(1-cq);const p=cut.getPointAtLength(cl*cq);sp.setAttribute('transform',`translate(${p.x} ${p.y})`);
+ $('#dro').textContent=`X ${((p.x-22)/2).toFixed(2).padStart(6,'0')}  Y ${((150-p.y)/2).toFixed(2).padStart(6,'0')}  Z ${cq>=1?'+5.00':'-1.50'}`}
+
+let fp=0,fh=0;
+function flash(dt){if(fp>=1){fh+=dt;if(fh>2.5){fp=0;fh=0}}else fp=Math.min(1,fp+dt/11);
+ $('#fBar').style.width=fp*100+'%';$('#fPct').textContent=Math.round(fp*100)+'%';$('#fTxt').textContent=fp>=1?'Hash of data verified ✓':`esptool · 0x${(0x10000+Math.round(fp*0x12c000)).toString(16)} · 1.2 MB`}
+
+let rp=.72,rh=0;
+function render(dt){if(rp>=1){rh+=dt;if(rh>4){rp=.15;rh=0}}else rp=Math.min(1,rp+dt/50);
+ $('#rBar').style.width=rp*100+'%';$('#rTxt').textContent=rp>=1?'Scheduled · 25 Dec 20:00 HKT ✓':`${Math.round(rp*100)}% · ETA ${Math.max(1,Math.ceil((1-rp)*22))} min`}
+
+/* drone flight + fairy lights */
+const board=$('#board'),flight=$('#flight'),fpath=$('#fpath'),drone=$('#drone');
+let fl=1,fs=0,tilt=0,ft=0;
+const at=(el,fx,fy)=>{const b=board.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-b.left+r.width*fx,y:r.top-b.top+r.height*fy}};
+function cr(p){const n=p.length;let s=`M${p[0].x} ${p[0].y}`;for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
+ s+=`C${b.x+(c.x-a.x)/6} ${b.y+(c.y-a.y)/6} ${c.x-(e.x-b.x)/6} ${c.y-(e.y-b.y)/6} ${c.x} ${c.y}`}return s+'Z'}
+function layout(){const b=board.getBoundingClientRect();flight.setAttribute('viewBox',`0 0 ${b.width} ${b.height}`);
+ fpath.setAttribute('d',cr([at($('#flap'),.72,.55),at($('#printer'),.2,.6),at($('#cnc'),.35,.55),at($('#bugs'),.6,.5),at($('#parts'),.25,.5)]));fl=fpath.getTotalLength();
+ const lw=b.width,n=Math.max(4,Math.round(lw/80)),gap=(lw-40)/n,cols=['#e5484d','#2f9e6e','#f5b82e','#3b82f6'];let w='M20 8',bl='';
+ for(let i=0;i<n;i++){const x0=20+i*gap,xm=x0+gap/2;w+=`Q${xm} 32 ${x0+gap} 8`;bl+=`<g transform="translate(${xm} 20)"><rect x="-3" y="0" width="6" height="5" rx="1.5" fill="#2b2d33"/><ellipse cx="0" cy="11" rx="5" ry="7" fill="${cols[i%4]}" class="tw" style="animation-delay:${(i*.37%2.4).toFixed(2)}s"/></g>`}
+ $('#lights').innerHTML=`<path d="${w}" fill="none" stroke="#2b2d33" stroke-width="1.6"/>`+bl}
+function fly(dt){ft+=dt;fs=(fs+dt*110)%fl;const p=fpath.getPointAtLength(fs),q=fpath.getPointAtLength((fs+6)%fl);
+ tilt+=(clamp((q.x-p.x)*2.4,-16,16)-tilt)*Math.min(1,dt*4);drone.setAttribute('transform',`translate(${p.x} ${p.y+Math.sin(ft*2.6)*3}) rotate(${tilt})`)}
+new ResizeObserver(layout).observe(board);layout();
+
+[printer,cnc,flash,render,fly].forEach(f=>f(0));
+let last=performance.now();
+requestAnimationFrame(function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!paused){printer(dt);cnc(dt);flash(dt);render(dt);fly(dt)}requestAnimationFrame(loop)});
+})();
+</script>
+</body>
+</html>
